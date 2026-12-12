@@ -28,11 +28,13 @@ task:
   conditions: [standard]
   key_list: [space]
   seed_mode: same_across_sub
+  overall_seed: 56056
+  voice_enabled: false
   delta: 1
 
 timing:
-  isi_duration: [2.0, 10.0]
-  response_window_duration: 65.0
+  isi_duration: [0.15, 0.3]
+  response_window_duration: 1.0
   feedback_duration: 0.5
   false_start_threshold: 0.1
   lapse_threshold: 0.5
@@ -41,7 +43,7 @@ stimuli:
   blank_screen: {type: text, text: "", color: black, height: 1, font: SimHei}
   instruction_text:
     type: text
-    text: "请注视屏幕中央。红色数字计时器出现后，请尽快按空格键。\n\n计时器出现前请不要按键；数字出现后要立即反应。\n\n任务约持续 10 分钟。按空格键开始。"
+    text: "请注视屏幕中央。红色数字计时器出现后，请尽快按空格键。\n\n计时器出现前请不要按键；数字出现后要立即反应。\n\n按空格键开始。"
     color: white
     height: 28
     wrapWidth: 900
@@ -51,7 +53,7 @@ stimuli:
   rt_feedback: {type: text, text: "{rt_ms} ms", color: red, height: 56, pos: [0, 0], font: Courier New}
   good_bye:
     type: text
-    text: "任务完成\n\n有效反应：{valid_count}\n反应遗漏：{lapse_count}\n过早反应：{false_start_count}\n未反应：{no_response_count}\n平均反应时：{mean_rt_ms:.0f} ms\n\n按空格键退出。"
+    text: "任务完成\n\n有效反应：{valid_count}\n其中慢反应（>500 ms）：{lapse_count}\n过早反应：{false_start_count}\n未反应：{no_response_count}\n有效平均反应时：{mean_rt_label}\n\n按空格键退出。"
     color: white
     height: 28
     wrapWidth: 900
@@ -67,7 +69,7 @@ triggers:
 qa:
   output_dir: outputs/qa
   enable_scaling: true
-  timing_scale: 0.05
+  timing_scale: 0.5
   min_frames: 1
   strict: false
   max_wait_s: 10.0

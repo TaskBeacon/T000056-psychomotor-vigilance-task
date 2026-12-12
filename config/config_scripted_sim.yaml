@@ -13,14 +13,16 @@ task:
   conditions: [standard]
   key_list: [space]
   seed_mode: same_across_sub
+  overall_seed: 56056
+  voice_enabled: false
   delta: 1
 timing: {isi_duration: [0.1, 0.2], response_window_duration: 1.0, feedback_duration: 0.05, false_start_threshold: 0.1, lapse_threshold: 0.5}
 stimuli:
   blank_screen: {type: text, text: "", color: black, height: 1, font: SimHei}
-  instruction_text: {type: text, text: "请注视屏幕中央。红色数字计时器出现后，请尽快按空格键。\n\n计时器出现前请不要按键；数字出现后要立即反应。\n\n任务约持续 10 分钟。按空格键开始。", color: white, height: 28, wrapWidth: 900, pos: [0, 0], font: SimHei}
+  instruction_text: {type: text, text: "请注视屏幕中央。红色数字计时器出现后，请尽快按空格键。\n\n计时器出现前请不要按键；数字出现后要立即反应。\n\n按空格键开始。", color: white, height: 28, wrapWidth: 900, pos: [0, 0], font: SimHei}
   target_counter: {type: text, text: "00000", color: red, height: 72, pos: [0, 0], font: Courier New}
   rt_feedback: {type: text, text: "{rt_ms} ms", color: red, height: 56, pos: [0, 0], font: Courier New}
-  good_bye: {type: text, text: "任务完成\n\n有效反应：{valid_count}\n反应遗漏：{lapse_count}\n过早反应：{false_start_count}\n未反应：{no_response_count}\n平均反应时：{mean_rt_ms:.0f} ms\n\n按空格键退出。", color: white, height: 28, wrapWidth: 900, pos: [0, 0], font: SimHei}
+  good_bye: {type: text, text: "任务完成\n\n有效反应：{valid_count}\n其中慢反应（>500 ms）：{lapse_count}\n过早反应：{false_start_count}\n未反应：{no_response_count}\n有效平均反应时：{mean_rt_label}\n\n按空格键退出。", color: white, height: 28, wrapWidth: 900, pos: [0, 0], font: SimHei}
 triggers:
   map: {exp_onset: 1, exp_end: 2, block_onset: 10, block_end: 11, isi_onset: 20, false_start_response: 21, target_onset: 30, target_response: 31, target_timeout: 32, feedback_onset: 40}
   driver: {type: mock, print_codes: true}

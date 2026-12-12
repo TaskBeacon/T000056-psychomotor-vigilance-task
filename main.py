@@ -18,6 +18,7 @@ from psyflow import (
     load_config,
     parse_task_run_options,
     runtime_context,
+    set_trial_context,
 )
 
 from src import run_trial
@@ -56,11 +57,18 @@ def run(options: TaskRunOptions):
         if output_dir is not None:
             settings.save_path = str(output_dir)
         settings.add_subinfo(subject_data)
+        settings.run_mode = options.mode
         if options.mode == "qa" and output_dir is not None:
             output_dir.mkdir(parents=True, exist_ok=True)
             settings.res_file = str(output_dir / "qa_trace.csv")
             settings.log_file = str(output_dir / "qa_psychopy.log")
             settings.json_file = str(output_dir / "qa_settings.json")
+
+        if options.mode == "sim" and output_dir is not None:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            settings.res_file = str(output_dir / "sim_trace.csv")
+            settings.log_file = str(output_dir / "sim_psychopy.log")
+            settings.json_file = str(output_dir / "sim_settings.json")
 
         settings.triggers = cfg["trigger_config"]
         trigger_runtime = (
@@ -70,7 +78,7 @@ def run(options: TaskRunOptions):
         )
         win, kb = initialize_exp(settings)
         stim_bank = StimBank(win, cfg["stim_config"])
-        if options.mode == "human":
+        if options.mode == "human" and settings.voice_enabled:
             stim_bank = stim_bank.convert_to_voice("instruction_text")
         stim_bank = stim_bank.preload_all()
         settings.save_to_json()
@@ -79,9 +87,12 @@ def run(options: TaskRunOptions):
         instruction = StimUnit(
             "instruction", win, kb, runtime=trigger_runtime
         ).add_stim(stim_bank.get("instruction_text"))
-        if options.mode == "human":
+        if options.mode == "human" and settings.voice_enabled:
             instruction.add_stim(stim_bank.get("instruction_text_voice"))
-        instruction.wait_and_continue()
+        set_trial_context(instruction, trial_id="instruction", phase="instruction", deadline_s=None,
+                          valid_keys=["space"], block_id="instruction", condition_id="instruction",
+                          task_factors={"stage": "instruction"}, stim_id="instruction_text")
+        instruction.wait_and_continue(keys=["space"])
 
         all_data: list[dict] = []
         for block_idx in range(settings.total_blocks):
@@ -119,11 +130,15 @@ def run(options: TaskRunOptions):
             "lapse_count": sum(bool(row.get("lapse")) for row in all_data),
             "false_start_count": sum(bool(row.get("false_start")) for row in all_data),
             "no_response_count": sum(bool(row.get("no_response")) for row in all_data),
-            "mean_rt_ms": (sum(valid_rts) / len(valid_rts) * 1000.0) if valid_rts else 0.0,
+            "mean_rt_label": f"{sum(valid_rts) / len(valid_rts) * 1000.0:.0f} ms" if valid_rts else "—",
         }
-        StimUnit("goodbye", win, kb, runtime=trigger_runtime).add_stim(
+        goodbye = StimUnit("goodbye", win, kb, runtime=trigger_runtime).add_stim(
             stim_bank.get_and_format("good_bye", **summary)
-        ).wait_and_continue(terminate=True)
+        )
+        set_trial_context(goodbye, trial_id="goodbye", phase="goodbye", deadline_s=None,
+                          valid_keys=["space"], block_id="goodbye", condition_id="goodbye",
+                          task_factors={"stage": "goodbye"}, stim_id="good_bye")
+        goodbye.wait_and_continue(keys=["space"], terminate=True)
 
         trigger_runtime.send(settings.triggers.get("exp_end"))
         pd.DataFrame(all_data).to_csv(settings.res_file, index=False)

@@ -124,3 +124,9 @@ This audit is derived from the selected literature before task implementation. I
 - Decision: display the dynamic counter as red monospaced text on a black background.
 - Why inference was required: the cited hardware uses an LED dot-matrix display, while PsychoPy uses monitor-rendered text.
 - Citation-supported rationale: `W2098748797` specifies a four/five-digit millisecond counter; the chosen rendering preserves digits, timing meaning, central placement, high contrast, and stable width.
+
+## Audit 2026-12-12
+
+Formal sessions have 90 events. An ISI press cancels target presentation and uses code 21. A response on the target always uses code 31, even when anticipatory. Target RT below 100 ms is a false start, above 500 ms is a lapse, and both boundaries are ordinary valid responses. Lapses contribute to valid RTs. Missing or anticipatory responses have no response_speed_hz. A session without any valid RT shows a dash. false_start_rt is relative to the phase of the early press.
+
+The only condition is standard. The runtime samples each 2–10 s interval independently. The seed controls the block schedule, not the physical delays. Record the observed ISI duration and validate the display and keyboard on the collection device. Counter digits are a visual cue. Use the recorded RT for analysis.

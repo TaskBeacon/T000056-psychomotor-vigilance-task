@@ -4,7 +4,7 @@ from functools import partial
 
 from psyflow import StimUnit, next_trial_id, set_trial_context
 
-from .utils import prepare_dynamic_counter
+from .utils import prepare_dynamic_counter, classify_target
 
 
 def run_trial(
@@ -33,6 +33,11 @@ def run_trial(
 
     trial_data = {
         "trial_id": int(trial_id),
+        "subject_id": settings.subject_id,
+        "run_mode": settings.run_mode,
+        "false_start_rt": None,
+        "response_rt_ms": None,
+        "response_speed_hz": None,
         "block_id": block_id_val,
         "block_idx": block_idx_val,
         "condition": condition_label,
@@ -108,8 +113,9 @@ def run_trial(
         return trial_data
 
     response_rt = float(response_rt)
-    false_start = response_rt < float(settings.false_start_threshold)
-    lapse = response_rt > float(settings.lapse_threshold)
+    outcome = classify_target(response_rt, float(settings.false_start_threshold), float(settings.lapse_threshold))
+    false_start = outcome == "false_start"
+    lapse = outcome == "lapse"
     trial_data.update(
         responded=True,
         valid_response=not false_start,
@@ -118,7 +124,9 @@ def run_trial(
         response_key=str(response_key),
         response_rt=response_rt,
         response_rt_ms=int(round(response_rt * 1000.0)),
-        outcome="false_start" if false_start else ("lapse" if lapse else "valid_response"),
+        outcome=outcome,
+        false_start_rt=response_rt if false_start else None,
+        response_speed_hz=None if false_start else 1.0 / response_rt,
     )
 
     if false_start:

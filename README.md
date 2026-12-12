@@ -104,3 +104,9 @@ python main.py sim --config config/config_sampler_sim.yaml
 Participants completed a computerized visual Psychomotor Vigilance Task implemented with PsychoPy and PsyFlow. Each event began with a blank response-stimulus interval sampled uniformly from 2 to 10 seconds. A red five-digit millisecond counter then appeared at screen center, and participants responded as quickly as possible by pressing the space bar. Reaction time was measured from target onset. Pre-target responses and target responses faster than 100 ms were classified as false starts, responses slower than 500 ms as lapses, and failures to respond within 65 seconds as no-response events. After each valid response, the recorded reaction time was displayed for 500 ms. The baseline profile comprised one uninterrupted block of 90 events.
 
 Primary outcomes include mean and median valid RT, reciprocal response speed, lapse count, false-start count, no-response count, and response-speed change over event order. Protocol choices and evidence mappings are documented under `references/`.
+
+## Audit 2026-12-12
+
+Formal sessions have 90 events. An ISI press cancels target presentation and uses code 21. A response on the target always uses code 31, even when anticipatory. Target RT below 100 ms is a false start, above 500 ms is a lapse, and both boundaries are ordinary valid responses. Lapses contribute to valid RTs. Missing or anticipatory responses have no response_speed_hz. A session without any valid RT shows a dash. false_start_rt is relative to the phase of the early press.
+
+The only condition is standard. The runtime samples each 2–10 s interval independently. The seed controls the block schedule, not the physical delays. Record the observed ISI duration and validate the display and keyboard on the collection device. Counter digits are a visual cue. Use the recorded RT for analysis.

@@ -28,6 +28,8 @@ task:
   conditions: [standard]
   key_list: [space]
   seed_mode: same_across_sub
+  overall_seed: 56056
+  voice_enabled: false
   delta: 1
 
 timing:
@@ -47,7 +49,7 @@ stimuli:
 
   instruction_text:
     type: text
-    text: "请注视屏幕中央。红色数字计时器出现后，请尽快按空格键。\n\n计时器出现前请不要按键；数字出现后要立即反应。\n\n任务约持续 10 分钟。按空格键开始。"
+    text: "请注视屏幕中央。红色数字计时器出现后，请尽快按空格键。\n\n计时器出现前请不要按键；数字出现后要立即反应。\n\n共 90 次，约 10 分钟。按空格键开始。"
     color: white
     height: 28
     wrapWidth: 900
@@ -72,7 +74,7 @@ stimuli:
 
   good_bye:
     type: text
-    text: "任务完成\n\n有效反应：{valid_count}\n反应遗漏：{lapse_count}\n过早反应：{false_start_count}\n未反应：{no_response_count}\n平均反应时：{mean_rt_ms:.0f} ms\n\n按空格键退出。"
+    text: "任务完成\n\n有效反应：{valid_count}\n其中慢反应（>500 ms）：{lapse_count}\n过早反应：{false_start_count}\n未反应：{no_response_count}\n有效平均反应时：{mean_rt_label}\n\n按空格键退出。"
     color: white
     height: 28
     wrapWidth: 900
